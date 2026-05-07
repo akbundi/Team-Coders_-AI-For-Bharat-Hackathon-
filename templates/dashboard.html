@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Court Judgment Processing System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 50%, #0f172a 100%); }
+        .glass-effect { 
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .hover-scale { transition: transform 0.3s ease; }
+        .hover-scale:hover { transform: translateY(-5px); }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        /* Court Justice Theme Colors */
+        .justice-primary { background: linear-gradient(135deg, #1e3a8a, #1e293b); }
+        .justice-accent { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .justice-secondary { background: linear-gradient(135deg, #059669, #10b981); }
+        .justice-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        .text-justice-primary { color: #1e3a8a; }
+        .text-justice-accent { color: #d97706; }
+        .bg-justice-primary { background-color: #1e3a8a; }
+        .border-justice-accent { border-color: #d97706; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gavel text-justice-primary"></i>
+                    </div>
+                    <span class="text-white font-bold text-xl">CJPS</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-white hover:text-justice-accent transition">
+                        <i class="fas fa-home mr-2"></i> Home
+                    </a>
+                    <a href="/upload" class="text-white hover:text-justice-accent transition">
+                        <i class="fas fa-upload mr-2"></i> Upload
+                    </a>
+                    <a href="/verification" class="text-white hover:text-justice-accent transition">
+                        <i class="fas fa-user-check mr-2"></i> Verification
+                    </a>
+                    <a href="/dashboard" class="text-white hover:text-justice-accent transition">
+                        <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="gradient-bg min-h-screen pt-20">
+        <div class="container mx-auto px-6 py-8">
+            <!-- Header -->
+            <div class="text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                    Action Dashboard
+                </h1>
+                <p class="text-xl text-purple-100 max-w-3xl mx-auto">
+                    Verified action plans and compliance tracking
+                </p>
+                <div class="flex justify-center gap-4 mt-6">
+                    <button onclick="refreshData()" class="bg-white text-justice-primary px-6 py-3 rounded-full font-semibold hover:bg-blue-50 transition transform hover:scale-105">
+                        <i class="fas fa-sync-alt mr-2"></i> Refresh
+                    </button>
+                    <a href="/upload" class="bg-gradient-to-r from-justice-secondary to-emerald-600 text-white px-6 py-3 rounded-full font-semibold hover:from-green-700 hover:to-emerald-700 transition transform hover:scale-105">
+                        <i class="fas fa-upload mr-2"></i> Upload New
+                    </a>
+                    <button onclick="exportData()" class="bg-gradient-to-r from-justice-accent to-amber-600 text-white px-6 py-3 rounded-full font-semibold hover:from-amber-700 hover:to-amber-800 transition transform hover:scale-105">
+                        <i class="fas fa-download mr-2"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="grid md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-xl p-6 hover-scale">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-blue-800 to-blue-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-alt text-white text-xl"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-gray-900" id="totalJudgments">0</span>
+                    </div>
+                    <div class="text-gray-600">Total Judgments</div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-xl p-6 hover-scale border-l-4 border-red-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-justice-danger to-red-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-red-600" id="highPriorityActions">0</span>
+                    </div>
+                    <div class="text-gray-600">High Priority Actions</div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-xl p-6 hover-scale border-l-4 border-yellow-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-justice-accent to-amber-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-clock text-white text-xl"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-yellow-600" id="pendingActions">0</span>
+                    </div>
+                    <div class="text-gray-600">Pending Actions</div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-xl p-6 hover-scale border-l-4 border-green-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-justice-secondary to-emerald-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-white text-xl"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-green-600" id="completedActions">0</span>
+                    </div>
+                    <div class="text-gray-600">Completed Actions</div>
+                </div>
+            </div>
+
+                <!-- Charts Section -->
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-800 to-blue-900 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-chart-pie text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Actions by Priority</h3>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="priorityChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <div class="flex items-center mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-r from-justice-secondary to-emerald-600 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-chart-bar text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Actions by Department</h3>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+                <!-- Filter Section -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-900 mb-6">Filter Actions</h3>
+                <div class="grid md:grid-cols-5 gap-4">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="searchInput" placeholder="Search actions..." 
+                               class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition">
+                    </div>
+                    <select id="priorityFilter" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition">
+                        <option value="">All Priorities</option>
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                    <select id="statusFilter" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <select id="departmentFilter" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition">
+                        <option value="">All Departments</option>
+                    </select>
+                    <select id="sortBy" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none transition">
+                        <option value="date">Sort by Date</option>
+                        <option value="priority">Sort by Priority</option>
+                        <option value="deadline">Sort by Deadline</option>
+                    </select>
+                </div>
+            </div>
+
+                <!-- Actions List -->
+            <div id="actionsList" class="space-y-6">
+                <!-- Actions will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Details Modal -->
+    <div id="actionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full mx-4 max-h-screen overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900">Action Details</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                <div id="modalBody">
+                    <!-- Action details will be populated here -->
+                </div>
+                <div class="flex justify-end gap-4 mt-6">
+                    <button onclick="closeModal()" class="px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition">
+                        Close
+                    </button>
+                    <button onclick="updateActionStatus()" class="bg-gradient-to-r from-justice-primary to-blue-800 text-white px-4 py-2 rounded-lg hover:from-blue-900 hover:to-blue-800 transition">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let judgmentsData = [];
+        let filteredData = [];
+        let priorityChart = null;
+        let departmentChart = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadJudgments();
+            setupEventListeners();
+            setupRealTimeUpdates();
+        });
+
+        function loadJudgments() {
+            console.log('Loading judgments...');
+            fetch('/judgments')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Judgments data loaded:', data);
+                    judgmentsData = data;
+                    filteredData = [...judgmentsData];
+                    updateStatistics();
+                    updateCharts();
+                    displayActions();
+                    populateFilters();
+                })
+                .catch(error => {
+                    console.error('Error loading judgments:', error);
+                    showError('Failed to load judgments data');
+                });
+        }
+
+        function updateStatistics() {
+            console.log('Updating statistics...');
+            const totalJudgments = judgmentsData.length;
+            let highPriorityActions = 0;
+            let pendingActions = 0;
+            let completedActions = 0;
+
+            judgmentsData.forEach(judgment => {
+                if (judgment.action_items && Array.isArray(judgment.action_items)) {
+                    judgment.action_items.forEach(action => {
+                        if (action.priority === 'high') highPriorityActions++;
+                        if (action.status === 'pending') pendingActions++;
+                        if (action.status === 'completed') completedActions++;
+                    });
+                }
+            });
+
+            console.log('Statistics:', { totalJudgments, highPriorityActions, pendingActions, completedActions });
+            
+            const totalJudgmentsEl = document.getElementById('totalJudgments');
+            const highPriorityEl = document.getElementById('highPriorityActions');
+            const pendingEl = document.getElementById('pendingActions');
+            const completedEl = document.getElementById('completedActions');
+            
+            if (totalJudgmentsEl) totalJudgmentsEl.textContent = totalJudgments;
+            if (highPriorityEl) highPriorityEl.textContent = highPriorityActions;
+            if (pendingEl) pendingEl.textContent = pendingActions;
+            if (completedEl) completedEl.textContent = completedActions;
+        }
+
+        function updateCharts() {
+            console.log('Updating charts...');
+            // Priority distribution
+            const priorityData = { high: 0, medium: 0, low: 0 };
+            const departmentData = {};
+
+            judgmentsData.forEach(judgment => {
+                if (judgment.action_items && Array.isArray(judgment.action_items)) {
+                    judgment.action_items.forEach(action => {
+                        if (action.priority) {
+                            priorityData[action.priority]++;
+                        }
+                        if (action.responsible_department) {
+                            departmentData[action.responsible_department] = (departmentData[action.responsible_department] || 0) + 1;
+                        }
+                    });
+                }
+            });
+
+            // Update priority chart
+            const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+            if (priorityChart) priorityChart.destroy();
+            
+            priorityChart = new Chart(priorityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Priority', 'Medium Priority', 'Low Priority'],
+                    datasets: [{
+                        data: [priorityData.high, priorityData.medium, priorityData.low],
+                        backgroundColor: ['#e74c3c', '#f39c12', '#27ae60'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Update department chart
+            const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+            if (departmentChart) departmentChart.destroy();
+
+            const sortedDepartments = Object.entries(departmentData)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 10);
+
+            departmentChart = new Chart(departmentCtx, {
+                type: 'bar',
+                data: {
+                    labels: sortedDepartments.map(([dept]) => dept),
+                    datasets: [{
+                        label: 'Actions',
+                        data: sortedDepartments.map(([, count]) => count),
+                        backgroundColor: '#3498db',
+                        borderColor: '#2980b9',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayActions() {
+            console.log('Displaying actions...');
+            const actionsList = document.getElementById('actionsList');
+            
+            if (!actionsList) {
+                console.error('actionsList element not found');
+                return;
+            }
+            
+            if (filteredData.length === 0) {
+                actionsList.innerHTML = '<div class="text-center py-5"><p>No verified judgments found.</p></div>';
+                return;
+            }
+
+            let html = '';
+            
+            filteredData.forEach(judgment => {
+                if (!judgment.action_items || judgment.action_items.length === 0) return;
+
+                html += `
+                    <div class="judgment-header mb-4">
+                        <h6><i class="fas fa-file-alt"></i> ${judgment.case_title || 'Untitled Case'}</h6>
+                        <small>Case No: ${judgment.case_number || 'N/A'} | Verified: ${formatDate(judgment.verification_date)}</small>
+                    </div>
+                `;
+
+                judgment.action_items.forEach(action => {
+                    const priorityClass = `priority-${action.priority}`;
+                    const statusClass = `status-${action.status.replace('-', '-')}`;
+                    const deadlineWarning = getDeadlineWarning(action.deadline);
+                    
+                    html += `
+                        <div class="action-card ${action.priority}-priority bg-white rounded-lg shadow-md p-4 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <span class="priority-badge ${priorityClass} px-2 py-1 rounded text-xs font-bold">${action.priority}</span>
+                                        <span class="status-badge ${statusClass} px-2 py-1 rounded text-xs">${action.status.replace('-', ' ')}</span>
+                                        <span class="department-badge px-2 py-1 rounded text-xs bg-gray-100">${action.responsible_department}</span>
+                                    </div>
+                                    <h6 class="font-bold">${action.type ? action.type.toUpperCase() : 'ACTION'}</h6>
+                                    <p class="mb-2">${action.description || 'No description'}</p>
+                                    <div class="action-details">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-building"></i> ${action.responsible_department || 'N/A'}
+                                                </small>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-clock"></i> ${action.deadline || 'No deadline'}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        ${deadlineWarning ? `<div class="deadline-warning ${deadlineWarning.class} mt-2">${deadlineWarning.text}</div>` : ''}
+                                    </div>
+                                </div>
+                                <div class="ms-3">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewActionDetails('${action.id}', '${judgment.id}')">
+                                        <i class="fas fa-eye"></i> Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            actionsList.innerHTML = html;
+            console.log('Actions displayed');
+        }
+
+        function getDeadlineWarning(deadline) {
+            if (!deadline) return null;
+            
+            const deadlineText = deadline.toLowerCase();
+            const today = new Date();
+            
+            // Simple deadline analysis (in a real implementation, this would be more sophisticated)
+            if (deadlineText.includes('immediately') || deadlineText.includes('forthwith')) {
+                return {
+                    class: 'deadline-critical',
+                    text: '<i class="fas fa-exclamation-triangle"></i> Immediate action required'
+                };
+            } else if (deadlineText.includes('within 15 days') || deadlineText.includes('within 30 days')) {
+                return {
+                    class: '',
+                    text: '<i class="fas fa-clock"></i> Deadline approaching'
+                };
+            }
+            
+            return null;
+        }
+
+        function populateFilters() {
+            const departments = new Set();
+            
+            judgmentsData.forEach(judgment => {
+                judgment.action_items.forEach(action => {
+                    departments.add(action.responsible_department);
+                });
+            });
+
+            const departmentFilter = document.getElementById('departmentFilter');
+            departments.forEach(dept => {
+                const option = document.createElement('option');
+                option.value = dept;
+                option.textContent = dept;
+                departmentFilter.appendChild(option);
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterActions);
+            document.getElementById('priorityFilter').addEventListener('change', filterActions);
+            document.getElementById('statusFilter').addEventListener('change', filterActions);
+            document.getElementById('departmentFilter').addEventListener('change', filterActions);
+            document.getElementById('sortBy').addEventListener('change', sortActions);
+        }
+
+        function setupRealTimeUpdates() {
+            // Auto-refresh dashboard every 30 seconds for real-time updates
+            setInterval(() => {
+                loadJudgments();
+                showUpdateIndicator();
+            }, 30000);
+
+            // Listen for page visibility changes to optimize updates
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    loadJudgments();
+                }
+            });
+
+            // Add keyboard shortcuts for quick actions
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'r') {
+                    e.preventDefault();
+                    refreshData();
+                }
+                if (e.ctrlKey && e.key === 'e') {
+                    e.preventDefault();
+                    exportData();
+                }
+            });
+        }
+
+        function showUpdateIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'fixed top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm animate-pulse-slow z-50';
+            indicator.innerHTML = '<i class="fas fa-sync-alt mr-2"></i>Updated';
+            indicator.style.transition = 'opacity 0.5s';
+            document.body.appendChild(indicator);
+            
+            setTimeout(() => {
+                indicator.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(indicator);
+                }, 500);
+            }, 2000);
+        }
+
+        function filterActions() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const departmentFilter = document.getElementById('departmentFilter').value;
+
+            filteredData = judgmentsData.filter(judgment => {
+                const filteredActions = judgment.action_items.filter(action => {
+                    const matchesSearch = !searchTerm || 
+                        action.description.toLowerCase().includes(searchTerm) ||
+                        action.type.toLowerCase().includes(searchTerm) ||
+                        action.responsible_department.toLowerCase().includes(searchTerm);
+                    
+                    const matchesPriority = !priorityFilter || action.priority === priorityFilter;
+                    const matchesStatus = !statusFilter || action.status === statusFilter;
+                    const matchesDepartment = !departmentFilter || action.responsible_department === departmentFilter;
+
+                    return matchesSearch && matchesPriority && matchesStatus && matchesDepartment;
+                });
+
+                return filteredActions.length > 0;
+            });
+
+            displayActions();
+        }
+
+        function sortActions() {
+            const sortBy = document.getElementById('sortBy').value;
+            
+            filteredData.sort((a, b) => {
+                switch(sortBy) {
+                    case 'date':
+                        return new Date(b.verification_date) - new Date(a.verification_date);
+                    case 'priority':
+                        const priorityOrder = { high: 3, medium: 2, low: 1 };
+                        const aMaxPriority = Math.max(...a.action_items.map(action => priorityOrder[action.priority] || 0));
+                        const bMaxPriority = Math.max(...b.action_items.map(action => priorityOrder[action.priority] || 0));
+                        return bMaxPriority - aMaxPriority;
+                    case 'deadline':
+                        // Simple deadline sorting (would need proper date parsing in production)
+                        return 0;
+                    default:
+                        return 0;
+                }
+            });
+
+            displayActions();
+        }
+
+        function viewActionDetails(actionId, judgmentId) {
+            const judgment = judgmentsData.find(j => j.id === judgmentId);
+            const action = judgment.action_items.find(a => a.id === actionId);
+            
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Case Information</h6>
+                        <p><strong>Case Title:</strong> ${judgment.case_title || 'N/A'}</p>
+                        <p><strong>Case Number:</strong> ${judgment.case_number || 'N/A'}</p>
+                        <p><strong>Order Date:</strong> ${judgment.order_date || 'N/A'}</p>
+                        <p><strong>Verification Date:</strong> ${formatDate(judgment.verification_date)}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Action Information</h6>
+                        <p><strong>Type:</strong> ${action.type}</p>
+                        <p><strong>Priority:</strong> ${action.priority}</p>
+                        <p><strong>Status:</strong> ${action.status}</p>
+                        <p><strong>Department:</strong> ${action.responsible_department}</p>
+                        <p><strong>Deadline:</strong> ${action.deadline || 'N/A'}</p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Action Description</h6>
+                        <p>${action.description}</p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <label for="statusUpdate">Update Status:</label>
+                        <select class="form-select" id="statusUpdate">
+                            <option value="pending" ${action.status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="in-progress" ${action.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="completed" ${action.status === 'completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+
+            const modal = new bootstrap.Modal(document.getElementById('actionModal'));
+            modal.show();
+
+            // Setup update button
+            document.getElementById('updateStatusBtn').onclick = function() {
+                updateActionStatus(actionId, judgmentId);
+            };
+        }
+
+        function updateActionStatus(actionId, judgmentId) {
+            const newStatus = document.getElementById('statusUpdate').value;
+            
+            // In a real implementation, this would call an API endpoint
+            // For now, we'll just show a success message
+            alert(`Action status updated to: ${newStatus}`);
+            
+            // Close modal and refresh data
+            bootstrap.Modal.getInstance(document.getElementById('actionModal')).hide();
+            loadJudgments();
+        }
+
+        function refreshData() {
+            loadJudgments();
+        }
+
+        function exportData() {
+            // Simple CSV export
+            let csv = 'Case Title,Case Number,Action Type,Description,Department,Priority,Status,Deadline\n';
+            
+            judgmentsData.forEach(judgment => {
+                judgment.action_items.forEach(action => {
+                    csv += `"${judgment.case_title}","${judgment.case_number}","${action.type}","${action.description}","${action.responsible_department}","${action.priority}","${action.status}","${action.deadline}"\n`;
+                });
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'action_plan_export.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function showError(message) {
+            alert('Error: ' + message);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload - Court Judgment Processing System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 50%, #0f172a 100%); }
+        .glass-effect { 
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .hover-scale { transition: transform 0.3s ease; }
+        .hover-scale:hover { transform: translateY(-5px); }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        /* Court Justice Theme Colors */
+        .justice-primary { background: linear-gradient(135deg, #1e3a8a, #1e293b); }
+        .justice-accent { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .justice-secondary { background: linear-gradient(135deg, #059669, #10b981); }
+        .justice-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        .text-justice-primary { color: #1e3a8a; }
+        .text-justice-accent { color: #d97706; }
+        .bg-justice-primary { background-color: #1e3a8a; }
+        .border-justice-accent { border-color: #d97706; }
+        .upload-area {
+            transition: all 0.3s ease;
+            border: 3px dashed #9333ea;
+        }
+        .upload-area:hover {
+            border-color: #7c3aed;
+            background: #f3e8ff;
+            transform: translateY(-2px);
+        }
+        .upload-area.dragover {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+        .action-item {
+            border-left: 4px solid #3b82f6;
+            transition: all 0.3s ease;
+        }
+        .action-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .confidence-high { background: linear-gradient(135deg, #10b981, #059669); }
+        .confidence-medium { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .confidence-low { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .hover-scale { transition: transform 0.3s ease; }
+        .hover-scale:hover { transform: translateY(-5px); }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gavel text-justice-primary"></i>
+                    </div>
+                    <span class="text-white font-bold text-xl">Court Judgment Processor</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-white hover:text-justice-accent transition">
+                        <i class="fas fa-home mr-2"></i> Home
+                    </a>
+                    <a href="/verification" class="text-white hover:text-justice-accent transition">
+                        <i class="fas fa-user-check mr-2"></i> Verification
+                    </a>
+                    <a href="/dashboard" class="text-white hover:text-justice-accent transition">
+                        <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 pt-24 pb-12">
+        <div class="max-w-4xl mx-auto">
+            <!-- Upload Header -->
+            <div class="text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                    Upload Court Judgment
+                </h1>
+                <p class="text-xl text-purple-100 max-w-2xl mx-auto">
+                    Transform complex legal documents into actionable plans with AI-powered processing
+                </p>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Upload Section -->
+            <div class="bg-white rounded-2xl shadow-2xl p-8 mb-8">
+                <div class="upload-area bg-gray-50 rounded-xl p-12 text-center cursor-pointer hover-scale" id="uploadArea">
+                    <div class="w-24 h-24 bg-gradient-to-r from-blue-800 to-blue-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-cloud-upload-alt text-white text-4xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-3">Upload Court Judgment PDF</h3>
+                    <p class="text-gray-600 mb-6 max-w-md mx-auto">
+                        Drag and drop your PDF file here or click to browse. Maximum file size: 50MB
+                    </p>
+                    <input type="file" id="fileInput" accept=".pdf" class="hidden">
+                    <button class="bg-gradient-to-r from-amber-600 to-amber-700 text-white px-8 py-4 rounded-full font-semibold text-lg hover:from-amber-700 hover:to-amber-800 transition transform hover:scale-105">
+                        <i class="fas fa-folder-open mr-2"></i> Choose File
+                    </button>
+                </div>
+
+                        <!-- Processing Section -->
+                <div class="bg-white rounded-2xl shadow-2xl p-8 mb-8 hidden" id="progressSection">
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-gradient-to-r from-emerald-600 to-emerald-700 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
+                            <i class="fas fa-cog fa-spin text-white text-3xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Processing Document</h3>
+                        <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
+                            <div class="bg-gradient-to-r from-amber-600 to-emerald-600 h-4 rounded-full transition-all duration-500" 
+                                 id="progressBar" style="width: 0%"></div>
+                        </div>
+                        <p class="text-gray-600 text-lg" id="processingStatus">Initializing...</p>
+                    </div>
+                </div>
+
+                <!-- Upload Progress Popup -->
+                <div id="uploadPopup" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+                    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4">
+                        <div class="text-center">
+                            <div class="mb-6">
+                                <div id="popupIcon" class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-cloud-upload-alt text-white text-2xl"></i>
+                                </div>
+                                <h3 id="popupTitle" class="text-2xl font-bold text-gray-900 mb-2">Uploading File...</h3>
+                                <p id="popupMessage" class="text-gray-600">Please wait while we process your document</p>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <div class="bg-gray-200 rounded-full h-4 overflow-hidden">
+                                    <div id="popupProgressBar" class="bg-gradient-to-r from-blue-500 to-purple-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <div class="mt-2 flex justify-between text-sm text-gray-600">
+                                    <span id="popupPercentage">0%</span>
+                                    <span id="popupTimeRemaining">Estimating...</span>
+                                </div>
+                            </div>
+                            
+                            <div id="popupStatus" class="text-sm text-gray-500 mb-4">
+                                Initializing upload...
+                            </div>
+                            
+                            <div id="popupActions" class="hidden">
+                                <button id="popupCloseBtn" class="bg-gradient-to-r from-green-600 to-teal-600 text-white px-6 py-3 rounded-full font-semibold hover:from-green-700 hover:to-teal-700 transition">
+                                    <i class="fas fa-check mr-2"></i>Done
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="hidden" id="resultSection">
+                    <div class="grid grid-cols-2 gap-8 mb-8">
+                        <div class="bg-white rounded-2xl shadow-xl p-8">
+                            <div class="flex items-center mb-6">
+                                <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-file-alt text-white text-xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-900">Extracted Information</h3>
+                            </div>
+                            <div id="extractedInfo" class="space-y-4"></div>
+                        </div>
+                        
+                        <div class="bg-white rounded-2xl shadow-xl p-8">
+                            <div class="flex items-center mb-6">
+                                <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-tasks text-white text-xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-900">Action Plan</h3>
+                            </div>
+                            <div id="actionPlan" class="space-y-4"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-xl p-8 text-center">
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="bg-gradient-to-r from-green-600 to-teal-600 text-white px-6 py-3 sm:px-8 sm:py-4 rounded-full font-semibold text-base sm:text-lg hover:from-green-700 hover:to-teal-700 transition transform hover:scale-105 w-full sm:w-auto" id="verifyBtn">
+                                <i class="fas fa-check-circle mr-2"></i> Review & Verify
+                            </button>
+                            <button class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 sm:px-8 sm:py-4 rounded-full font-semibold text-base sm:text-lg hover:from-blue-700 hover:to-purple-700 transition transform hover:scale-105 w-full sm:w-auto" id="newUploadBtn">
+                                <i class="fas fa-upload mr-2"></i> Upload New Document
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                </div>
+    </div>
+
+    <script>
+        let currentJudgmentId = null;
+
+        // File upload handling - Basic setup
+        let uploadArea, fileInput, progressSection, resultSection;
+        
+        // Initialize elements after DOM load
+        function initializeElements() {
+            uploadArea = document.getElementById('uploadArea');
+            fileInput = document.getElementById('fileInput');
+            progressSection = document.getElementById('progressSection');
+            resultSection = document.getElementById('resultSection');
+            
+            console.log('Elements initialized:', {
+                uploadArea: !!uploadArea,
+                fileInput: !!fileInput,
+                progressSection: !!progressSection,
+                resultSection: !!resultSection
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Loaded - Setting up event listeners');
+            
+            // Handle Chrome extension errors - Complete fix
+            window.addEventListener('error', function(e) {
+                if (e.message && (
+                    e.message.includes('message channel closed') ||
+                    e.message.includes('async response') ||
+                    e.message.includes('listener indicated')
+                )) {
+                    console.warn('Chrome extension error ignored:', e.message);
+                    e.preventDefault();
+                    return true;
+                }
+            });
+            
+            // Handle unhandled promise rejections - Complete fix
+            window.addEventListener('unhandledrejection', function(e) {
+                if (e.reason && (
+                    (e.reason.message && e.reason.message.includes('message channel closed')) ||
+                    (e.reason.message && e.reason.message.includes('async response')) ||
+                    (e.reason.message && e.reason.message.includes('listener indicated')) ||
+                    (e.reason && e.reason.includes && e.reason.includes('message channel closed')) ||
+                    (e.reason && e.reason.includes && e.reason.includes('async response'))
+                )) {
+                    console.warn('Chrome extension promise error ignored:', e.reason.message || e.reason);
+                    e.preventDefault();
+                    return true;
+                }
+            });
+            
+            // Additional error handling for extension conflicts
+            window.addEventListener('unhandledrejection', function(e) {
+                if (e.reason && typeof e.reason === 'string') {
+                    if (e.reason.includes('message channel closed') || 
+                        e.reason.includes('async response') ||
+                        e.reason.includes('listener indicated')) {
+                        console.warn('Chrome extension string error ignored:', e.reason);
+                        e.preventDefault();
+                        return true;
+                    }
+                }
+            });
+            
+            // Initialize elements
+            initializeElements();
+            
+            // Setup basic event listeners if elements exist
+            if (uploadArea && fileInput) {
+                console.log('Setting up basic upload functionality');
+                
+                // Click to upload
+                uploadArea.addEventListener('click', () => {
+                    console.log('Upload area clicked');
+                    fileInput.click();
+                });
+                
+                // File change handler
+                fileInput.addEventListener('change', (e) => {
+                    console.log('File input changed');
+                    const file = e.target.files[0];
+                    if (file) {
+                        console.log('File selected:', file.name);
+                        handleFileUpload(file);
+                    }
+                });
+                
+                // Drag and drop
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('border-green-500', 'bg-green-50');
+                });
+                
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('border-green-500', 'bg-green-50');
+                });
+                
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('border-green-500', 'bg-green-50');
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.name.toLowerCase().endsWith('.pdf')) {
+                        console.log('File dropped:', file.name);
+                        handleFileUpload(file);
+                    }
+                });
+                
+                console.log('Basic upload functionality setup complete');
+            } else {
+                console.error('Upload elements not found!');
+            }
+        });
+
+        function handleFileUpload(file) {
+            console.log('=== FILE UPLOAD STARTED ===');
+            console.log('File name:', file.name);
+            console.log('File size:', file.size);
+            console.log('File type:', file.type);
+            
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Please upload a PDF file');
+                return;
+            }
+            
+            // Check file size limit (50MB)
+            const maxSize = 50 * 1024 * 1024; // 50MB in bytes
+            if (file.size > maxSize) {
+                alert('File size exceeds 50MB limit. Please choose a smaller file.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            console.log('FormData created, sending request...');
+
+            // Hide upload area and show progress
+            if (uploadArea) {
+                uploadArea.parentElement.classList.add('hidden');
+            }
+            if (progressSection) {
+                progressSection.classList.remove('hidden');
+                progressSection.style.display = 'block';
+            }
+            
+            // Show popup
+            showUploadPopup();
+            
+            // Start progress simulation with dynamic timeout
+            let progress = 0;
+            const startTime = Date.now();
+            
+            // Dynamic timeout based on file size
+            let estimatedTotalTime = 15000; // Default 15 seconds
+            if (file.size > 1000000) { // > 1MB
+                estimatedTotalTime = 30000; // 30 seconds
+            } else if (file.size > 2000000) { // > 2MB
+                estimatedTotalTime = 45000; // 45 seconds
+            } else if (file.size > 5000000) { // > 5MB
+                estimatedTotalTime = 60000; // 60 seconds
+            } else if (file.size > 10000000) { // > 10MB
+                estimatedTotalTime = 90000; // 90 seconds
+            } else if (file.size > 20000000) { // > 20MB
+                estimatedTotalTime = 120000; // 120 seconds
+            } else if (file.size > 30000000) { // > 30MB
+                estimatedTotalTime = 150000; // 150 seconds
+            }
+            
+            console.log(`File size: ${file.size} bytes, Estimated time: ${estimatedTotalTime/1000}s`);
+            
+            const progressInterval = setInterval(() => {
+                progress += 2;
+                if (progress > 100) progress = 100;
+                
+                // Update progress bar
+                if (progressBar) {
+                    progressBar.style.width = progress + '%';
+                }
+                
+                // Update processing status
+                let status = 'Processing...';
+                if (progress <= 20) status = 'Extracting text from PDF...';
+                else if (progress <= 40) status = 'Analyzing document structure...';
+                else if (progress <= 60) status = 'Processing with AI...';
+                else if (progress <= 80) status = 'Generating action plan...';
+                else if (progress <= 95) status = 'Finalizing results...';
+                else status = 'Processing complete!';
+                
+                if (processingStatus) {
+                    processingStatus.textContent = status;
+                }
+                
+                // Update popup
+                const elapsed = Date.now() - startTime;
+                const remaining = Math.max(0, estimatedTotalTime - elapsed);
+                const seconds = Math.ceil(remaining / 1000);
+                
+                updateUploadPopup(progress, status, seconds);
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                }
+            }, 300);
+
+            
+            // Upload file with dynamic timeout
+            const uploadController = new AbortController();
+            // Dynamic timeout based on file size
+            let uploadTimeout = 30000; // Default 30 seconds
+            if (file.size > 1000000) { // > 1MB
+                uploadTimeout = 60000; // 60 seconds
+            } else if (file.size > 2000000) { // > 2MB
+                uploadTimeout = 90000; // 90 seconds
+            } else if (file.size > 5000000) { // > 5MB
+                uploadTimeout = 120000; // 120 seconds
+            } else if (file.size > 10000000) { // > 10MB
+                uploadTimeout = 180000; // 180 seconds
+            } else if (file.size > 20000000) { // > 20MB
+                uploadTimeout = 240000; // 240 seconds (4 minutes)
+            } else if (file.size > 30000000) { // > 30MB
+                uploadTimeout = 300000; // 300 seconds (5 minutes)
+            } else if (file.size > 40000000) { // > 40MB
+                uploadTimeout = 360000; // 360 seconds (6 minutes)
+            } else if (file.size > 50000000) { // > 50MB
+                uploadTimeout = 420000; // 420 seconds (7 minutes)
+            }
+            
+            const timeoutId = setTimeout(() => {
+                uploadController.abort();
+                console.error('Upload request timed out');
+                alert('Upload request timed out. Please try again.');
+                resetUpload();
+            }, uploadTimeout);
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData,
+                signal: uploadController.signal
+            })
+            .then(response => {
+                clearTimeout(uploadTimeout);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('=== UPLOAD RESPONSE RECEIVED ===');
+                console.log('Response data:', data);
+                
+                // Clear progress simulation
+                clearInterval(progressInterval);
+                clearTimeout(uploadTimeout);
+                
+                // Show final progress
+                if (progressBar) progressBar.style.width = '100%';
+                if (processingStatus) processingStatus.textContent = 'Processing complete! Preparing results...';
+                
+                if (data.status === 'success') {
+                    console.log('✅ Upload successful!');
+                    console.log('Judgment ID:', data.judgment_id);
+                    console.log('Extracted Data:', data.extracted_data);
+                    console.log('Action Plan:', data.action_plan);
+                    
+                    currentJudgmentId = data.judgment_id;
+                    
+                    // Show success popup
+                    showUploadSuccess();
+                    
+                    // Display results after delay
+                    setTimeout(() => {
+                        console.log('Displaying results now...');
+                        hideUploadPopup();
+                        displayResults(data.extracted_data, data.action_plan);
+                    }, 1500);
+                } else {
+                    console.error('❌ Upload failed:', data.error);
+                    if (processingStatus) processingStatus.textContent = 'Upload failed!';
+                    showUploadError(data.error || 'Processing failed');
+                    setTimeout(() => {
+                        hideUploadPopup();
+                        resetUpload();
+                    }, 2000);
+                }
+            })
+            .catch(error => {
+                clearTimeout(uploadTimeout);
+                clearInterval(progressInterval);
+                
+                if (error.name === 'AbortError') {
+                    console.error('Upload request was cancelled:', error.message);
+                    alert('Upload request was cancelled. Please try again.');
+                } else {
+                    console.error('Upload error:', error);
+                    alert('Upload failed: ' + error.message);
+                }
+                resetUpload();
+            });
+        }
+
+        function displayResults(extractedData, actionPlan) {
+            console.log('=== DISPLAY RESULTS CALLED ===');
+            console.log('Extracted Data:', extractedData);
+            console.log('Action Plan:', actionPlan);
+            
+            try {
+                // Hide progress and show results
+                const progressSection = document.getElementById('progressSection');
+                const resultSection = document.getElementById('resultSection');
+                const timeRemainingEl = document.getElementById('timeRemaining');
+                
+                console.log('Progress Section:', progressSection);
+                console.log('Result Section:', resultSection);
+                
+                if (progressSection) {
+                    progressSection.style.display = 'none';
+                    progressSection.classList.add('hidden');
+                    console.log('Progress section hidden');
+                }
+                
+                // Clean up time remaining element
+                if (timeRemainingEl) {
+                    timeRemainingEl.remove();
+                    console.log('Time remaining element removed');
+                }
+                
+                if (resultSection) {
+                    resultSection.style.display = 'block';
+                    resultSection.classList.remove('hidden');
+                    console.log('Result section shown');
+                    
+                    // Scroll to results smoothly
+                    resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    console.error('Result section element not found!');
+                    return;
+                }
+
+                // Display extracted information
+            const extractedInfo = document.getElementById('extractedInfo');
+            
+            if (!extractedInfo) {
+                console.error('extractedInfo element not found');
+                return;
+            }
+            
+            console.log('Populating extracted info with data:', extractedData);
+            const confidence = extractedData.confidence_score || 0;
+            
+            let confidenceClass = 'bg-gradient-to-r from-green-600 to-teal-600 text-white';
+            let confidenceLabel = 'High Confidence';
+            
+            if (confidence < 0.6) {
+                confidenceClass = 'bg-gradient-to-r from-red-600 to-pink-600 text-white';
+                confidenceLabel = 'Low Confidence';
+            } else if (confidence < 0.8) {
+                confidenceClass = 'bg-gradient-to-r from-yellow-600 to-orange-600 text-white';
+                confidenceLabel = 'Medium Confidence';
+            }
+
+            extractedInfo.innerHTML = `
+                <div class="mb-6">
+                    <span class="${confidenceClass} px-6 py-3 rounded-full font-bold text-lg inline-block">
+                        <i class="fas fa-chart-line mr-2"></i>${confidenceLabel}: ${(confidence * 100).toFixed(1)}%
+                    </span>
+                </div>
+                <div class="space-y-3">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="font-semibold text-gray-700 mb-1">Case Number</div>
+                        <div class="text-gray-900">${extractedData.case_number || 'N/A'}</div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="font-semibold text-gray-700 mb-1">Case Title</div>
+                        <div class="text-gray-900">${extractedData.case_title || 'N/A'}</div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="font-semibold text-gray-700 mb-1">Order Date</div>
+                        <div class="text-gray-900">${extractedData.order_date || 'N/A'}</div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="font-semibold text-gray-700 mb-1">Parties Involved</div>
+                        <div class="text-gray-900">${extractedData.parties_involved || 'N/A'}</div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="font-semibold text-gray-700 mb-1">Key Directions</div>
+                        <div class="text-gray-900">${extractedData.key_directions || 'N/A'}</div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="font-semibold text-gray-700 mb-1">Timelines</div>
+                        <div class="text-gray-900">${extractedData.timelines || 'N/A'}</div>
+                    </div>
+                </div>
+            `;
+            
+            console.log('Extracted info displayed');
+
+            // Display action plan
+            const actionPlanDiv = document.getElementById('actionPlan');
+            
+            if (!actionPlanDiv) {
+                console.error('actionPlan element not found');
+                return;
+            }
+            
+            console.log('Populating action plan with data:', actionPlan);
+            const actions = actionPlan.actions || [];
+            
+            let actionsHtml = `
+                <div class="bg-gradient-to-r from-purple-100 to-blue-100 p-6 rounded-xl mb-6">
+                    <div class="text-2xl font-bold text-gray-900 mb-2">Total Actions: ${actionPlan.total_actions || 0}</div>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <div class="text-2xl font-bold text-red-600">${actionPlan.high_priority_actions || 0}</div>
+                            <div class="text-sm text-gray-600">High Priority</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-yellow-600">${actionPlan.medium_priority_actions || 0}</div>
+                            <div class="text-sm text-gray-600">Medium Priority</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-green-600">${actionPlan.low_priority_actions || 0}</div>
+                            <div class="text-sm text-gray-600">Low Priority</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            if (actions && Array.isArray(actions)) {
+                actions.forEach(action => {
+                    let priorityColor = 'border-blue-500 bg-blue-50';
+                    let priorityBadge = 'bg-blue-600 text-white';
+                    
+                    if (action.priority === 'high') {
+                        priorityColor = 'border-red-500 bg-red-50';
+                        priorityBadge = 'bg-red-600 text-white';
+                    } else if (action.priority === 'medium') {
+                        priorityColor = 'border-yellow-500 bg-yellow-50';
+                        priorityBadge = 'bg-yellow-600 text-white';
+                    } else {
+                        priorityColor = 'border-green-500 bg-green-50';
+                        priorityBadge = 'bg-green-600 text-white';
+                    }
+
+                    actionsHtml += `
+                        <div class="action-item ${priorityColor} border-l-4 p-6 rounded-lg hover-scale">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="${priorityBadge} px-3 py-1 rounded-full text-sm font-bold">
+                                            ${action.priority ? action.priority.toUpperCase() : 'UNKNOWN'}
+                                        </span>
+                                        <span class="text-gray-600 font-semibold">${action.type ? action.type.toUpperCase() : 'ACTION'}</span>
+                                    </div>
+                                    <p class="text-gray-900 mb-3">${action.description || 'No description'}</p>
+                                    <div class="flex items-center gap-4 text-sm text-gray-600">
+                                        <span><i class="fas fa-building mr-1"></i> ${action.department || 'N/A'}</span>
+                                        <span><i class="fas fa-clock mr-1"></i> ${action.deadline || 'No deadline'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            actionPlanDiv.innerHTML = actionsHtml;
+                console.log('Action plan displayed successfully');
+                
+            } catch (error) {
+                console.error('Error in displayResults:', error);
+                alert('Error displaying results: ' + error.message);
+                resetUpload();
+            }
+        }
+
+        document.getElementById('verifyBtn').addEventListener('click', () => {
+            if (currentJudgmentId) {
+                window.location.href = `/verification?judgment_id=${currentJudgmentId}`;
+            }
+        });
+
+        document.getElementById('newUploadBtn').addEventListener('click', resetUpload);
+
+        function resetUpload() {
+            const uploadAreaParent = uploadArea.parentElement;
+            const progressSectionEl = document.getElementById('progressSection');
+            const resultSectionEl = document.getElementById('resultSection');
+            
+            if (uploadAreaParent) {
+                uploadAreaParent.classList.remove('hidden');
+                uploadAreaParent.style.display = 'block';
+            }
+            if (progressSectionEl) {
+                progressSectionEl.classList.add('hidden');
+                progressSectionEl.style.display = 'none';
+            }
+            if (resultSectionEl) {
+                resultSectionEl.classList.add('hidden');
+                resultSectionEl.style.display = 'none';
+            }
+            if (fileInput) fileInput.value = '';
+            currentJudgmentId = null;
+            
+            hideUploadPopup();
+            console.log('Upload form reset complete');
+        }
+
+        // Popup functions
+        function showUploadPopup() {
+            console.log('showUploadPopup called');
+            const popup = document.getElementById('uploadPopup');
+            console.log('Popup element:', popup);
+            
+            if (!popup) {
+                console.error('Popup element not found!');
+                return;
+            }
+            
+            popup.classList.remove('hidden');
+            popup.classList.add('flex');
+            console.log('Popup classes updated');
+            
+            // Reset popup state
+            const popupIcon = document.getElementById('popupIcon');
+            const popupTitle = document.getElementById('popupTitle');
+            const popupMessage = document.getElementById('popupMessage');
+            const popupProgressBar = document.getElementById('popupProgressBar');
+            const popupPercentage = document.getElementById('popupPercentage');
+            const popupTimeRemaining = document.getElementById('popupTimeRemaining');
+            const popupStatus = document.getElementById('popupStatus');
+            const popupActions = document.getElementById('popupActions');
+            
+            console.log('Popup elements found:', {
+                popupIcon, popupTitle, popupMessage, popupProgressBar, 
+                popupPercentage, popupTimeRemaining, popupStatus, popupActions
+            });
+            
+            popupIcon.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center bg-gradient-to-r from-blue-500 to-purple-500';
+            popupTitle.textContent = 'Uploading File...';
+            popupMessage.textContent = 'Please wait while we process your document';
+            popupProgressBar.style.width = '0%';
+            popupPercentage.textContent = '0%';
+            popupTimeRemaining.textContent = 'Estimating...';
+            popupStatus.textContent = 'Initializing upload...';
+            popupActions.classList.add('hidden');
+            
+            console.log('Popup initialized successfully');
+        }
+
+        function updateUploadPopup(progress, status, timeRemaining) {
+            const popupProgressBar = document.getElementById('popupProgressBar');
+            const popupPercentage = document.getElementById('popupPercentage');
+            const popupTimeRemaining = document.getElementById('popupTimeRemaining');
+            const popupStatus = document.getElementById('popupStatus');
+            
+            popupProgressBar.style.width = progress + '%';
+            popupPercentage.textContent = progress + '%';
+            popupStatus.textContent = status;
+            
+            if (timeRemaining > 0) {
+                popupTimeRemaining.textContent = `~${timeRemaining}s remaining`;
+            } else if (progress >= 100) {
+                popupTimeRemaining.textContent = 'Complete!';
+            } else {
+                popupTimeRemaining.textContent = 'Estimating...';
+            }
+        }
+
+        function showUploadSuccess() {
+            const popupIcon = document.getElementById('popupIcon');
+            const popupTitle = document.getElementById('popupTitle');
+            const popupMessage = document.getElementById('popupMessage');
+            const popupProgressBar = document.getElementById('popupProgressBar');
+            const popupPercentage = document.getElementById('popupPercentage');
+            const popupTimeRemaining = document.getElementById('popupTimeRemaining');
+            const popupStatus = document.getElementById('popupStatus');
+            const popupActions = document.getElementById('popupActions');
+            
+            popupIcon.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center bg-gradient-to-r from-green-500 to-teal-500';
+            popupTitle.textContent = 'Upload Successful!';
+            popupMessage.textContent = 'Your document has been processed successfully';
+            popupProgressBar.style.width = '100%';
+            popupPercentage.textContent = '100%';
+            popupTimeRemaining.textContent = 'Complete!';
+            popupStatus.textContent = 'Processing completed successfully';
+            popupActions.classList.remove('hidden');
+        }
+
+        function showUploadError(error) {
+            const popupIcon = document.getElementById('popupIcon');
+            const popupTitle = document.getElementById('popupTitle');
+            const popupMessage = document.getElementById('popupMessage');
+            const popupStatus = document.getElementById('popupStatus');
+            const popupActions = document.getElementById('popupActions');
+            
+            popupIcon.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center bg-gradient-to-r from-red-500 to-pink-500';
+            popupTitle.textContent = 'Upload Failed';
+            popupMessage.textContent = error || 'An error occurred during upload';
+            popupStatus.textContent = 'Please try again';
+            popupActions.classList.remove('hidden');
+        }
+
+        function hideUploadPopup() {
+            const popup = document.getElementById('uploadPopup');
+            popup.classList.add('hidden');
+            popup.classList.remove('flex');
+        }
+
+        // Popup close button event
+        document.getElementById('popupCloseBtn').addEventListener('click', hideUploadPopup);
+
+        function setupRealTimeSync() {
+            // Check for processing status updates every 5 seconds
+            if (currentJudgmentId) {
+                setInterval(() => {
+                    checkProcessingStatus();
+                }, 5000);
+            }
+
+            // Listen for page visibility changes
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && currentJudgmentId) {
+                    checkProcessingStatus();
+                }
+            });
+        }
+
+        function checkProcessingStatus() {
+            if (!currentJudgmentId) return;
+            
+            fetch(`/judgment/${currentJudgmentId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status && data.status !== 'processed') {
+                        showProcessingComplete(data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking status:', error);
+                });
+        }
+
+        function showProcessingComplete(data) {
+            // Update UI with real-time data
+            if (data.extracted_data) {
+                displayExtractedInfo(data.extracted_data);
+            }
+            if (data.action_plan) {
+                displayActionPlan(data.action_plan);
+            }
+        }
+    </script>
+</body>
+</html>

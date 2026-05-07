@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification - Court Judgment Processing System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .verification-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            margin: 20px auto;
+            max-width: 1400px;
+            overflow: hidden;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .verification-content {
+            padding: 30px;
+        }
+        .confidence-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .field-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+        }
+        .field-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        .field-label {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .field-value {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            min-height: 40px;
+            border: 1px solid #e9ecef;
+            transition: border-color 0.3s ease;
+        }
+        .field-value:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+        }
+        .field-value[contenteditable="true"] {
+            cursor: text;
+        }
+        .action-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+        }
+        .action-item.high-priority {
+            border-left-color: #e74c3c;
+        }
+        .action-item.medium-priority {
+            border-left-color: #f39c12;
+        }
+        .action-item.low-priority {
+            border-left-color: #27ae60;
+        }
+        .source-highlight {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #ffc107;
+            font-style: italic;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        .verification-actions {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 20px;
+            border-top: 2px solid #e9ecef;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+        }
+        .btn-approve {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-approve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(39, 174, 96, 0.4);
+        }
+        .btn-reject {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-reject:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+        }
+        .edit-mode {
+            background: #e3f2fd !important;
+            border-color: #2196f3 !important;
+        }
+        .edit-indicator {
+            color: #2196f3;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 30px;
+        }
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 12px 24px;
+            border-radius: 10px 10px 0 0;
+        }
+        .nav-tabs .nav-link.active {
+            background: #3498db;
+            color: white;
+        }
+        .tab-content {
+            padding: 20px;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .loading-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-3">
+        <div class="verification-container">
+            <!-- Header -->
+            <div class="header-section">
+                <h1><i class="fas fa-user-check"></i> Human Verification Interface</h1>
+                <p class="lead">Review and verify extracted information before approval</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/" class="btn btn-light">
+                        <i class="fas fa-arrow-left"></i> Back to Upload
+                    </a>
+                    <a href="/dashboard" class="btn btn-light">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Verification Content -->
+            <div class="verification-content">
+                <!-- Confidence Score -->
+                <div class="text-center mb-4">
+                    <div id="confidenceIndicator" class="confidence-indicator">
+                        <i class="fas fa-chart-line"></i> <span id="confidenceText">Loading...</span>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <ul class="nav nav-tabs" id="verificationTabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#extractedData">
+                            <i class="fas fa-file-alt"></i> Extracted Data
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#actionPlan">
+                            <i class="fas fa-tasks"></i> Action Plan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#statistics">
+                            <i class="fas fa-chart-bar"></i> Statistics
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Extracted Data Tab -->
+                    <div class="tab-pane fade show active" id="extractedData">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="field-card">
+                                    <div class="field-label">
+                                        <i class="fas fa-hashtag"></i> Case Number
+                                        <span class="edit-indicator" id="caseNumberEdit" style="display:none;">
+                                            <i class="fas fa-edit"></i> Edited
+                                        </span>
+                                    </div>
+                                    <div class="field-value" id="caseNumber" contenteditable="false"></div>
+                                </div>
+
+                                <div class="field-card">
+                                    <div class="field-label">
+                                        <i class="fas fa-heading"></i> Case Title
+                                        <span class="edit-indicator" id="caseTitleEdit" style="display:none;">
+                                            <i class="fas fa-edit"></i> Edited
+                                        </span>
+                                    </div>
+                                    <div class="field-value" id="caseTitle" contenteditable="false"></div>
+                                </div>
+
+                                <div class="field-card">
+                                    <div class="field-label">
+                                        <i class="fas fa-calendar"></i> Order Date
+                                        <span class="edit-indicator" id="orderDateEdit" style="display:none;">
+                                            <i class="fas fa-edit"></i> Edited
+                                        </span>
+                                    </div>
+                                    <div class="field-value" id="orderDate" contenteditable="false"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="field-card">
+                                    <div class="field-label">
+                                        <i class="fas fa-users"></i> Parties Involved
+                                        <span class="edit-indicator" id="partiesEdit" style="display:none;">
+                                            <i class="fas fa-edit"></i> Edited
+                                        </span>
+                                    </div>
+                                    <div class="field-value" id="partiesInvolved" contenteditable="false"></div>
+                                </div>
+
+                                <div class="field-card">
+                                    <div class="field-label">
+                                        <i class="fas fa-gavel"></i> Key Directions
+                                        <span class="edit-indicator" id="directionsEdit" style="display:none;">
+                                            <i class="fas fa-edit"></i> Edited
+                                        </span>
+                                    </div>
+                                    <div class="field-value" id="keyDirections" contenteditable="false"></div>
+                                </div>
+
+                                <div class="field-card">
+                                    <div class="field-label">
+                                        <i class="fas fa-clock"></i> Timelines
+                                        <span class="edit-indicator" id="timelinesEdit" style="display:none;">
+                                            <i class="fas fa-edit"></i> Edited
+                                        </span>
+                                    </div>
+                                    <div class="field-value" id="timelines" contenteditable="false"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Source Text Reference -->
+                        <div class="field-card mt-4">
+                            <div class="field-label">
+                                <i class="fas fa-file-pdf"></i> Original Text Reference
+                            </div>
+                            <div class="source-highlight">
+                                <i class="fas fa-info-circle"></i> 
+                                Source text highlighting will be available here to show where the extracted information was found in the original document.
+                                This feature helps verify the accuracy of extracted data.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Plan Tab -->
+                    <div class="tab-pane fade" id="actionPlan">
+                        <div id="actionPlanContent">
+                            <!-- Action items will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Statistics Tab -->
+                    <div class="tab-pane fade" id="statistics">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <h3 id="totalActions">0</h3>
+                                    <p>Total Actions</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <h3 id="highPriorityActions">0</h3>
+                                    <p>High Priority</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <h3 id="departmentsInvolved">0</h3>
+                                    <p>Departments</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <h3 id="avgConfidence">0%</h3>
+                                    <p>Avg Confidence</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Actions -->
+            <div class="verification-actions">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="verificationNotes">Verification Notes:</label>
+                                <textarea class="form-control" id="verificationNotes" rows="2" 
+                                          placeholder="Add any notes or comments about this verification..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="verifiedBy">Verified By:</label>
+                                <input type="text" class="form-control" id="verifiedBy" 
+                                       placeholder="Enter your name or designation">
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <div class="mb-3">
+                                <button class="btn btn-warning me-2" id="enableEditBtn">
+                                    <i class="fas fa-edit"></i> Enable Editing
+                                </button>
+                                <button class="btn btn-secondary me-2" id="previewBtn">
+                                    <i class="fas fa-eye"></i> Preview
+                                </button>
+                            </div>
+                            <div>
+                                <button class="btn btn-reject me-2" id="rejectBtn">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                                <button class="btn btn-approve" id="approveBtn">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
+            <h4>Processing...</h4>
+            <p>Please wait while we process your verification.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentJudgmentId = null;
+        let originalData = {};
+        let isEditMode = false;
+
+        // Get judgment ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        currentJudgmentId = urlParams.get('judgment_id');
+        
+        console.log('Judgment ID from URL:', currentJudgmentId);
+
+        // Load judgment data
+        if (currentJudgmentId) {
+            loadJudgmentData();
+            setupRealTimeVerification();
+        } else {
+            // Show a list of available judgments for verification
+            showAvailableJudgments();
+        }
+
+        function loadJudgmentData() {
+            fetch(`/judgment/${currentJudgmentId}`)
+                .then(response => response.json())
+                .then(data => {
+                    originalData = data;
+                    displayJudgmentData(data);
+                })
+                .catch(error => {
+                    console.error('Error loading judgment data:', error);
+                    showError('Failed to load judgment data');
+                });
+        }
+
+        function displayJudgmentData(data) {
+            console.log('Displaying judgment data:', data);
+            
+            // Display confidence score
+            const confidence = data.confidence_score || 0;
+            const confidenceIndicator = document.getElementById('confidenceIndicator');
+            const confidenceText = document.getElementById('confidenceText');
+            
+            let confidenceClass = 'confidence-low';
+            let confidenceLabel = 'Low Confidence';
+            
+            if (confidence >= 0.8) {
+                confidenceClass = 'confidence-high';
+                confidenceLabel = 'High Confidence';
+            } else if (confidence >= 0.6) {
+                confidenceClass = 'confidence-medium';
+                confidenceLabel = 'Medium Confidence';
+            }
+            
+            if (confidenceIndicator) {
+                confidenceIndicator.className = `confidence-indicator ${confidenceClass}`;
+            }
+            if (confidenceText) {
+                confidenceText.innerHTML = `<i class="fas fa-chart-line"></i> ${confidenceLabel}: ${(confidence * 100).toFixed(1)}%`;
+            }
+
+            // Display extracted data
+            const caseNumberEl = document.getElementById('caseNumber');
+            const caseTitleEl = document.getElementById('caseTitle');
+            const orderDateEl = document.getElementById('orderDate');
+            const partiesEl = document.getElementById('partiesInvolved');
+            const directionsEl = document.getElementById('keyDirections');
+            const timelinesEl = document.getElementById('timelines');
+            
+            if (caseNumberEl) caseNumberEl.textContent = data.case_number || 'N/A';
+            if (caseTitleEl) caseTitleEl.textContent = data.case_title || 'N/A';
+            if (orderDateEl) orderDateEl.textContent = data.order_date || 'N/A';
+            if (partiesEl) partiesEl.textContent = data.parties_involved || 'N/A';
+            if (directionsEl) directionsEl.textContent = data.key_directions || 'N/A';
+            if (timelinesEl) timelinesEl.textContent = data.timelines || 'N/A';
+
+            // Display action plan
+            displayActionPlan(data.action_plan);
+
+            // Display statistics
+            displayStatistics(data.action_plan, data.confidence_score);
+        }
+
+        function displayActionPlan(actionPlan) {
+            console.log('Displaying action plan:', actionPlan);
+            const actionPlanContent = document.getElementById('actionPlanContent');
+            
+            if (!actionPlanContent) {
+                console.error('actionPlanContent element not found');
+                return;
+            }
+            
+            if (!actionPlan || !actionPlan.actions) {
+                actionPlanContent.innerHTML = '<p>No action plan available</p>';
+                return;
+            }
+            
+            let html = '';
+            actionPlan.actions.forEach((action, index) => {
+                const priorityClass = action.priority === 'high' ? 'high-priority' : 
+                                    action.priority === 'medium' ? 'medium-priority' : 'low-priority';
+                
+                html += `
+                    <div class="action-item ${priorityClass}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6><i class="fas fa-tasks"></i> Action ${index + 1}</h6>
+                                <p class="mb-2">${action.description || 'No description'}</p>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small><i class="fas fa-building"></i> ${action.department || 'N/A'}</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small><i class="fas fa-clock"></i> ${action.deadline || 'No deadline'}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="badge bg-${action.priority === 'high' ? 'danger' : action.priority === 'medium' ? 'warning' : 'success'}">
+                                    ${action.priority ? action.priority.toUpperCase() : 'UNKNOWN'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            actionPlanContent.innerHTML = html;
+            console.log('Action plan displayed');
+        }
+
+        function displayStatistics(actionPlan, confidenceScore) {
+            if (!actionPlan) return;
+
+            const totalActions = actionPlan.total_actions || 0;
+            const highPriority = actionPlan.high_priority_actions || 0;
+            
+            // Calculate unique departments
+            const departments = new Set();
+            if (actionPlan.actions) {
+                actionPlan.actions.forEach(action => {
+                    if (action.department) {
+                        departments.add(action.department);
+                    }
+                });
+            }
+
+            document.getElementById('totalActions').textContent = totalActions;
+            document.getElementById('highPriorityActions').textContent = highPriority;
+            document.getElementById('departmentsInvolved').textContent = departments.size;
+            document.getElementById('avgConfidence').textContent = `${(confidenceScore * 100).toFixed(1)}%`;
+        }
+
+        // Enable editing
+        document.getElementById('enableEditBtn').addEventListener('click', function() {
+            isEditMode = !isEditMode;
+            const editableFields = ['caseNumber', 'caseTitle', 'orderDate', 'partiesInvolved', 'keyDirections', 'timelines'];
+            
+            editableFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                field.contentEditable = isEditMode;
+                if (isEditMode) {
+                    field.classList.add('edit-mode');
+                } else {
+                    field.classList.remove('edit-mode');
+                }
+            });
+
+            this.innerHTML = isEditMode ? 
+                '<i class="fas fa-save"></i> Save Changes' : 
+                '<i class="fas fa-edit"></i> Enable Editing';
+        });
+
+        // Approve verification
+        document.getElementById('approveBtn').addEventListener('click', function() {
+            const verificationData = collectVerificationData();
+            
+            showLoading();
+            fetch(`/verify/${currentJudgmentId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: 'approve',
+                    ...verificationData
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.status === 'approved') {
+                    showSuccess('Judgment approved successfully!');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 2000);
+                } else {
+                    showError('Approval failed');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error approving judgment:', error);
+                showError('Failed to approve judgment');
+            });
+        });
+
+        // Reject verification
+        document.getElementById('rejectBtn').addEventListener('click', function() {
+            if (!confirm('Are you sure you want to reject this judgment?')) {
+                return;
+            }
+
+            const verificationData = collectVerificationData();
+            
+            showLoading();
+            fetch(`/verify/${currentJudgmentId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: 'reject',
+                    ...verificationData
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.status === 'rejected') {
+                    showSuccess('Judgment rejected successfully!');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showError('Rejection failed');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                console.error('Error rejecting judgment:', error);
+                showError('Failed to reject judgment');
+            });
+        });
+
+        function collectVerificationData() {
+            const editedData = {
+                case_number: document.getElementById('caseNumber').textContent,
+                case_title: document.getElementById('caseTitle').textContent,
+                order_date: document.getElementById('orderDate').textContent,
+                parties_involved: document.getElementById('partiesInvolved').textContent,
+                key_directions: document.getElementById('keyDirections').textContent,
+                timelines: document.getElementById('timelines').textContent,
+                extracted_data: originalData.extracted_data,
+                action_plan: originalData.action_plan,
+                notes: document.getElementById('verificationNotes').value,
+                verified_by: document.getElementById('verifiedBy').value
+            };
+
+            return editedData;
+        }
+
+        function setupRealTimeVerification() {
+            // Auto-save verification progress every 30 seconds
+            setInterval(() => {
+                if (isEditMode) {
+                    saveVerificationProgress();
+                }
+            }, 30000);
+
+            // Listen for page visibility changes
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && isEditMode) {
+                    saveVerificationProgress();
+                }
+            });
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    saveVerificationProgress();
+                }
+                if (e.ctrlKey && e.key === 'a') {
+                    e.preventDefault();
+                    approveVerification();
+                }
+            });
+        }
+
+        function saveVerificationProgress() {
+            const verificationData = collectVerificationData();
+            
+            // Save to localStorage for recovery
+            localStorage.setItem(`verification_${currentJudgmentId}`, JSON.stringify(verificationData));
+            
+            // Show save indicator
+            showSaveIndicator();
+        }
+
+        function showSaveIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'fixed top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm animate-pulse-slow z-50';
+            indicator.innerHTML = '<i class="fas fa-save mr-2"></i>Auto-saved';
+            indicator.style.transition = 'opacity 0.5s';
+            document.body.appendChild(indicator);
+            
+            setTimeout(() => {
+                indicator.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(indicator);
+                }, 500);
+            }, 2000);
+        }
+
+        function loadVerificationProgress() {
+            const savedData = localStorage.getItem(`verification_${currentJudgmentId}`);
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                if (data.notes) {
+                    document.getElementById('verificationNotes').value = data.notes;
+                }
+                if (data.verified_by) {
+                    document.getElementById('verifiedBy').value = data.verified_by;
+                }
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        function showAvailableJudgments() {
+            console.log('Loading available judgments...');
+            fetch('/judgments')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Available judgments:', data);
+                    displayAvailableJudgments(data);
+                })
+                .catch(error => {
+                    console.error('Error loading judgments:', error);
+                    showError('Failed to load available judgments');
+                });
+        }
+
+        function displayAvailableJudgments(judgments) {
+            const verificationContent = document.querySelector('.verification-content');
+            
+            if (!judgments || judgments.length === 0) {
+                verificationContent.innerHTML = `
+                    <div class="text-center py-5">
+                        <h3><i class="fas fa-inbox"></i> No Judgments Available</h3>
+                        <p class="text-muted">No judgments found for verification. Please upload a judgment first.</p>
+                        <a href="/upload" class="btn btn-primary mt-3">
+                            <i class="fas fa-upload"></i> Upload Judgment
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="mb-4">
+                    <h3><i class="fas fa-list"></i> Available Judgments for Verification</h3>
+                    <p class="text-muted">Select a judgment to verify its extracted information.</p>
+                </div>
+                <div class="row">
+            `;
+
+            judgments.forEach(judgment => {
+                const statusClass = judgment.status === 'verified' ? 'success' : 'warning';
+                const statusIcon = judgment.status === 'verified' ? 'check-circle' : 'clock';
+                
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title">${judgment.case_title || 'Untitled Case'}</h6>
+                                    <span class="badge bg-${statusClass}">
+                                        <i class="fas fa-${statusIcon}"></i> ${judgment.status || 'pending'}
+                                    </span>
+                                </div>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <strong>Case No:</strong> ${judgment.case_number || 'N/A'}<br>
+                                        <strong>Date:</strong> ${judgment.order_date || 'N/A'}<br>
+                                        <strong>File:</strong> ${judgment.filename || 'N/A'}
+                                    </small>
+                                </p>
+                                <button class="btn btn-sm btn-primary" onclick="verifyJudgment('${judgment.id}')">
+                                    <i class="fas fa-user-check"></i> Verify
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                </div>
+            `;
+
+            verificationContent.innerHTML = html;
+        }
+
+        function verifyJudgment(judgmentId) {
+            console.log('Verifying judgment:', judgmentId);
+            window.location.href = `/verification?judgment_id=${judgmentId}`;
+        }
+
+        function showError(message) {
+            alert('Error: ' + message);
+        }
+
+        function showSuccess(message) {
+            alert('Success: ' + message);
+        }
+
+        // Track field changes
+        const editableFields = ['caseNumber', 'caseTitle', 'orderDate', 'partiesInvolved', 'keyDirections', 'timelines'];
+        editableFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            const editIndicator = document.getElementById(fieldId + 'Edit');
+            
+            field.addEventListener('input', function() {
+                if (isEditMode) {
+                    editIndicator.style.display = 'inline-block';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

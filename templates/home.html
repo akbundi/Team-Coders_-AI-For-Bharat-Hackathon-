@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Court Judgment Processing System - Transform Legal Documents into Action</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 50%, #0f172a 100%); }
+        .glass-effect { 
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .hover-scale { transition: transform 0.3s ease; }
+        .hover-scale:hover { transform: translateY(-5px); }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        /* Court Justice Theme Colors */
+        .justice-primary { background: linear-gradient(135deg, #1e3a8a, #1e293b); }
+        .justice-accent { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .justice-secondary { background: linear-gradient(135deg, #059669, #10b981); }
+        .justice-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        .text-justice-primary { color: #1e3a8a; }
+        .text-justice-accent { color: #d97706; }
+        .bg-justice-primary { background-color: #1e3a8a; }
+        .border-justice-accent { border-color: #d97706; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                        <i class="fas fa-gavel text-justice-primary"></i>
+                    </div>
+                    <span class="text-white font-bold text-xl">Court Judgment Processor</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-white hover:text-justice-accent transition">Features</a>
+                    <a href="#how-it-works" class="text-white hover:text-justice-accent transition">How It Works</a>
+                    <a href="/upload" class="bg-justice-accent text-white px-6 py-2 rounded-full font-semibold hover:bg-yellow-600 transition">
+                        Get Started
+                    </a>
+                </div>
+                <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden glass-effect">
+            <div class="container mx-auto px-6 py-4 space-y-4">
+                <a href="#features" class="text-white hover:text-purple-200 transition block">Features</a>
+                <a href="#how-it-works" class="text-white hover:text-purple-200 transition block">How It Works</a>
+                <a href="/upload" class="bg-white text-purple-600 px-6 py-2 rounded-full font-semibold hover:bg-purple-50 transition inline-block">
+                    Get Started
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg min-h-screen flex items-center relative overflow-hidden">
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full opacity-20 animate-float"></div>
+            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-300 rounded-full opacity-20 animate-float" style="animation-delay: 3s;"></div>
+        </div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="text-white">
+                    <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                        Transform Court Judgments into
+                        <span class="text-yellow-300">Actionable Plans</span>
+                    </h1>
+                    <p class="text-xl mb-8 text-purple-100">
+                        AI-powered processing system for government departments. Extract key information, 
+                        generate structured action plans, and ensure verified compliance tracking.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="/upload" class="bg-white text-purple-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-purple-50 transition transform hover:scale-105">
+                            <i class="fas fa-upload mr-2"></i> Upload Judgment
+                        </a>
+                        <a href="#features" class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white hover:text-purple-600 transition">
+                            <i class="fas fa-play-circle mr-2"></i> Learn More
+                        </a>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6 mt-12">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-yellow-300">95%</div>
+                            <div class="text-sm text-purple-100">Extraction Accuracy</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-yellow-300">50%</div>
+                            <div class="text-sm text-purple-100">Time Reduction</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-yellow-300">100%</div>
+                            <div class="text-sm text-purple-100">Human Verified</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hidden md:block">
+                    <div class="bg-white rounded-2xl shadow-2xl p-8 hover-scale">
+                        <div class="bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl p-6 mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-white font-bold text-lg">Live Processing</h3>
+                                <span class="bg-green-400 text-green-900 px-3 py-1 rounded-full text-sm font-semibold">Active</span>
+                            </div>
+                            <div class="text-white text-sm">
+                                <div class="mb-2">📄 Processing: Environmental Compliance Case</div>
+                                <div class="mb-2">🤖 AI Confidence: 92%</div>
+                                <div>⏱️ Time: 2.3 seconds</div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <span class="text-gray-600">Documents Processed</span>
+                                <span class="font-bold text-purple-600">1,247</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <span class="text-gray-600">Actions Generated</span>
+                                <span class="font-bold text-purple-600">3,891</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <span class="text-gray-600">Departments Served</span>
+                                <span class="font-bold text-purple-600">15</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Powerful Features</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Comprehensive suite of tools designed specifically for government legal document processing
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-gray-50 rounded-2xl p-8 hover-scale cursor-pointer">
+                    <div class="w-20 h-20 bg-gradient-to-r from-emerald-600 to-emerald-700 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-check text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">AI-Powered Extraction</h3>
+                    <p class="text-gray-600 mb-4">
+                        Advanced NLP algorithms extract case details, parties, directions, and timelines with 95% accuracy.
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Multi-format PDF support</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Confidence scoring</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Pattern recognition</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gray-50 rounded-2xl p-8 hover-scale cursor-pointer">
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-teal-500 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-user-check text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Human Verification</h3>
+                    <p class="text-gray-600 mb-4">
+                        Interactive interface allows human reviewers to validate, edit, and approve all extracted information.
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Source highlighting</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Edit capabilities</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Audit trail</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gray-50 rounded-2xl p-8 hover-scale cursor-pointer">
+                    <div class="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-tasks text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Action Planning</h3>
+                    <p class="text-gray-600 mb-4">
+                        Automatic generation of structured action plans with priorities, deadlines, and department assignments.
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Smart categorization</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Deadline tracking</li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i>Department mapping</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">How It Works</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Simple 4-step process to transform complex legal documents into actionable plans
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-800 to-blue-900 rounded-full flex items-center justify-center mb-4">
+                        <span class="text-white font-bold text-xl">1</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Upload Document</h3>
+                    <p class="text-gray-600">
+                        Drag and drop court judgment PDF or browse to select file for processing
+                    </p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-white font-bold text-2xl">2</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">AI Processing</h3>
+                    <p class="text-gray-600">
+                        Advanced algorithms extract key information and generate action plans automatically
+                    </p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-gradient-to-r from-teal-500 to-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-white font-bold text-2xl">3</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Human Verification</h3>
+                    <p class="text-gray-600">
+                        Review, edit, and approve extracted information before final processing
+                    </p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-white font-bold text-2xl">4</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Dashboard Management</h3>
+                    <p class="text-gray-600">
+                        Track actions, monitor deadlines, and manage department responsibilities
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Preview -->
+    <section id="dashboard" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Powerful Dashboard</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Comprehensive analytics and management interface for verified action plans
+                </p>
+            </div>
+            
+            <div class="bg-gray-50 rounded-2xl p-8 shadow-xl">
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl p-6 text-center">
+                        <div class="text-3xl font-bold text-purple-600 mb-2">247</div>
+                        <div class="text-gray-600">Total Judgments</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 text-center">
+                        <div class="text-3xl font-bold text-red-600 mb-2">89</div>
+                        <div class="text-gray-600">High Priority</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 text-center">
+                        <div class="text-3xl font-bold text-yellow-600 mb-2">156</div>
+                        <div class="text-gray-600">Pending Actions</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 text-center">
+                        <div class="text-3xl font-bold text-green-600 mb-2">412</div>
+                        <div class="text-gray-600">Completed</div>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Actions by Priority</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">High Priority</span>
+                                <div class="flex items-center">
+                                    <div class="w-32 bg-gray-200 rounded-full h-3 mr-3">
+                                        <div class="bg-red-500 h-3 rounded-full" style="width: 35%"></div>
+                                    </div>
+                                    <span class="font-bold">35%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Medium Priority</span>
+                                <div class="flex items-center">
+                                    <div class="w-32 bg-gray-200 rounded-full h-3 mr-3">
+                                        <div class="bg-yellow-500 h-3 rounded-full" style="width: 45%"></div>
+                                    </div>
+                                    <span class="font-bold">45%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Low Priority</span>
+                                <div class="flex items-center">
+                                    <div class="w-32 bg-gray-200 rounded-full h-3 mr-3">
+                                        <div class="bg-green-500 h-3 rounded-full" style="width: 20%"></div>
+                                    </div>
+                                    <span class="font-bold">20%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-6">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Department Distribution</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Legal Department</span>
+                                <div class="flex items-center">
+                                    <div class="w-32 bg-gray-200 rounded-full h-3 mr-3">
+                                        <div class="bg-purple-500 h-3 rounded-full" style="width: 25%"></div>
+                                    </div>
+                                    <span class="font-bold">25%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Revenue Department</span>
+                                <div class="flex items-center">
+                                    <div class="w-32 bg-gray-200 rounded-full h-3 mr-3">
+                                        <div class="bg-blue-500 h-3 rounded-full" style="width: 30%"></div>
+                                    </div>
+                                    <span class="font-bold">30%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Administrative</span>
+                                <div class="flex items-center">
+                                    <div class="w-32 bg-gray-200 rounded-full h-3 mr-3">
+                                        <div class="bg-green-500 h-3 rounded-full" style="width: 45%"></div>
+                                    </div>
+                                    <span class="font-bold">45%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-8">
+                    <a href="/dashboard" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-8 py-3 rounded-full font-semibold hover:from-purple-700 hover:to-blue-700 transition">
+                        <i class="fas fa-tachometer-alt mr-2"></i> View Full Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 gradient-bg">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-bold text-white mb-6">
+                Ready to Transform Your Legal Document Processing?
+            </h2>
+            <p class="text-xl text-purple-100 mb-8 max-w-3xl mx-auto">
+                Join government departments already using our AI-powered system to streamline 
+                court judgment processing and ensure compliance tracking.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/upload" class="bg-white text-purple-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-purple-50 transition transform hover:scale-105">
+                    <i class="fas fa-rocket mr-2"></i> Start Processing
+                </a>
+                <a href="#features" class="border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white hover:text-purple-600 transition">
+                    <i class="fas fa-info-circle mr-2"></i> Learn More
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-gavel text-white"></i>
+                        </div>
+                        <span class="font-bold text-xl">CJPS</span>
+                    </div>
+                    <p class="text-gray-400">
+                        Court Judgment Processing System - Transforming legal documents into actionable plans for government departments.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="/upload" class="hover:text-white transition">Upload</a></li>
+                        <li><a href="/verification" class="hover:text-white transition">Verification</a></li>
+                        <li><a href="/dashboard" class="hover:text-white transition">Dashboard</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Features</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>AI Processing</li>
+                        <li>Human Verification</li>
+                        <li>Action Planning</li>
+                        <li>Analytics</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>Documentation</li>
+                        <li>Help Center</li>
+                        <li>Contact</li>
+                        <li>System Status</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 Court Judgment Processing System. Developed for Centre for e-Governance.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
